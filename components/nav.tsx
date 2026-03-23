@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "../utils/supabase/client";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export default function Navbar() {
   const [user, setUser] = useState<any>(null);
@@ -11,6 +12,7 @@ export default function Navbar() {
   const supabase = createClient();
   const router = useRouter();
   const pathname = usePathname();
+  const { lang, setLang, t } = useLanguage();
 
   useEffect(() => {
     const isDark = localStorage.getItem("theme") === "dark";
@@ -62,14 +64,13 @@ export default function Navbar() {
       </div>
 
       <div className="flex items-center gap-3 md:gap-4">
-        
-        {/* BOUTON THEME CORRIGÉ */}
-        <button 
-          onClick={toggleTheme} 
+
+        {/* BOUTON THEME */}
+        <button
+          onClick={toggleTheme}
           className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 transition-colors flex items-center justify-center"
         >
           {darkMode ? (
-            // SOLEIL PROPRE
             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="5" />
               <line x1="12" y1="1" x2="12" y2="3" />
@@ -82,11 +83,19 @@ export default function Navbar() {
               <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
             </svg>
           ) : (
-            // LUNE PROPRE
             <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
           )}
+        </button>
+
+        {/* BOUTON LANGUE FR/AR */}
+        <button
+          onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
+          className="px-3 py-1.5 rounded-xl text-sm font-bold border border-border hover:bg-gray-100 dark:hover:bg-white/10 transition-colors text-foreground"
+          title={lang === "fr" ? "Passer en arabe" : "Passer en français"}
+        >
+          {lang === "fr" ? "AR" : "FR"}
         </button>
 
         {pathname !== "/chat" && (
@@ -98,7 +107,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2 bg-background border border-border rounded-full px-3 py-1.5 shadow-sm">
           <span className="text-sm font-bold text-foreground">{credits}</span>
           <Link href="/pricing" className="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full hover:bg-blue-700 transition font-bold uppercase">
-            recharger
+            {t.topup}
           </Link>
         </div>
 
@@ -106,16 +115,16 @@ export default function Navbar() {
           <div className="w-9 h-9 bg-gray-800 dark:bg-blue-600 text-white rounded-full flex items-center justify-center font-bold cursor-pointer text-sm shadow-sm ring-2 ring-transparent group-hover:ring-blue-400 transition-all">
             {user.email?.[0].toUpperCase()}
           </div>
-          
+
           <div className="absolute right-0 mt-2 w-52 bg-card border border-border rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-all pointer-events-none group-hover:pointer-events-auto z-50 p-2">
             <div className="px-3 py-2 text-[11px] opacity-50 border-b border-border mb-1 truncate">
               {user.email}
             </div>
             <button onClick={() => router.push('/chat')} className="w-full text-left px-3 py-2 text-sm hover:bg-background rounded-lg transition-colors text-foreground">
-              Tableau de bord
+              {t.dashboard}
             </button>
             <button onClick={handleLogout} className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg transition-colors">
-              Déconnexion
+              {t.logout}
             </button>
           </div>
         </div>
